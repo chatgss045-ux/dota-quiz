@@ -496,6 +496,9 @@ body::before {
 }
 
 .suggest li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 9px 12px;
   border-radius: 8px;
   cursor: pointer;
@@ -503,8 +506,27 @@ body::before {
   color: #d6dae2;
 }
 
+.sug-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: #0f1015;
+  object-fit: contain;
+}
+
+.sug-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .suggest li .sug-kind {
-  float: right;
+  margin-left: auto;
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2628,19 +2650,13 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 
     return [
       {
-        label: "Иконка",
+        label: "Атрибут",
         cls: attr.cls,
-        text: intro,
-        image: media.icon || media.portrait,
-        imageAlt: "Иконка героя",
-        imageKind: "hero-icon"
+        text: intro
       },
       {
         label: "Способность",
-        text: abilityText,
-        image: ability && ability.img,
-        imageAlt: "Иконка способности",
-        imageKind: "ability"
+        text: abilityText
       },
       {
         label: "Как играют",
@@ -2665,23 +2681,15 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     return [
       {
         label: "Назначение",
-        text: texts.purpose || "Это предмет, который усиливает героя.",
-        image: media.icon,
-        imageAlt: "Иконка предмета",
-        imageKind: "item"
+        text: texts.purpose || "Это предмет, который усиливает героя."
       },
       {
         label: "Сборка",
-        text: buildText,
-        images: comps,
-        imageKind: "components"
+        text: buildText
       },
       {
         label: "Эффект",
-        text: texts.effect || "Даёт пассивный бонус.",
-        image: media.icon,
-        imageAlt: "Иконка предмета",
-        imageKind: "item"
+        text: texts.effect || "Даёт пассивный бонус."
       },
       {
         label: "Первая буква",
@@ -3541,43 +3549,18 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     renderStats();
   }
 
-  function hintMediaHtml(hint) {
-    if (hint.images && hint.images.length) {
-      return '<span class="hint-media hint-media-components">' +
-        hint.images.map(function (item) {
-          var src = item.icon || item.src || "";
-          if (!src) return "";
-          return '<img src="' + esc(src) + '" alt="' + esc(item.name || "Компонент") + '">';
-        }).join("") +
-        "</span>";
-    }
-    if (!hint.image) return "";
-    return '<span class="hint-media hint-media-' + esc(hint.imageKind || "item") + '">' +
-      '<img src="' + esc(hint.image) + '" alt="' + esc(hint.imageAlt || "Подсказка") + '">' +
-      "</span>";
-  }
-
   function renderHints() {
     var hints = state.current.hints.slice(0, state.revealed);
     els.hints.innerHTML = hints.map(function (hint, index) {
-      var media = hintMediaHtml(hint);
       return '<div class="hint ' + (hint.cls || "") + (hint.final ? " is-final" : "") + '">' +
         '<span class="hint-label"><span class="hint-num">' + (index + 1) + "</span>" +
         esc(hint.label) + "</span>" +
-        '<div class="hint-body' + (media ? " has-media" : "") + '">' +
-        media +
+        '<div class="hint-body">' +
         '<span class="hint-text">' + esc(hint.text) + "</span>" +
         "</div>" +
         (hint.final ? '<span class="hint-warning">Последняя подсказка. Осталась одна попытка.</span>' : "") +
         "</div>";
     }).join("");
-
-    Array.prototype.forEach.call(els.hints.querySelectorAll("img"), function (img) {
-      img.addEventListener("error", function () {
-        img.classList.add("is-missing");
-        if (img.parentNode) img.parentNode.classList.add("is-empty");
-      });
-    });
 
     var total = maxHintCount();
     var dots = "";
@@ -4089,6 +4072,14 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     state.activeIndex = -1;
   }
 
+  function suggestionIcon(obj) {
+    var kind = state.current && state.current.kind === "item" ? "item" : "hero";
+    var media = window.HINT_MEDIA || {};
+    var record = media[kind === "hero" ? "heroes" : "items"];
+    var entry = record && record[obj.key];
+    return (entry && (entry.icon || entry.portrait)) || "";
+  }
+
   function updateSuggestions() {
     if (state.finished) return;
     var list = findSuggestions(els.input.value);
@@ -4098,13 +4089,19 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     if (!list.length) { closeSuggest(); return; }
 
     els.suggest.innerHTML = list.map(function (obj, index) {
+      var icon = suggestionIcon(obj);
       return '<li role="option" id="sug-' + index + '" data-index="' + index + '">' +
-        esc(obj.name) +
+        (icon ? '<img class="sug-icon" src="' + esc(icon) + '" alt="" aria-hidden="true">' : "") +
+        '<span class="sug-name">' + esc(obj.name) + "</span>" +
         '<span class="sug-kind">' + (state.current.kind === "hero" ? "герой" : "предмет") + "</span>" +
         "</li>";
     }).join("");
     els.suggest.hidden = false;
     els.input.setAttribute("aria-expanded", "true");
+
+    Array.prototype.forEach.call(els.suggest.querySelectorAll("img"), function (img) {
+      img.addEventListener("error", function () { img.style.display = "none"; });
+    });
   }
 
   function highlightSuggestion(index) {
