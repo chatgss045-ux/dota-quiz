@@ -2125,7 +2125,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
           <span class="mode-card-icon">⚔</span>
           <strong>Герои</strong>
           <span>Атрибуты, роли и способности</span>
-          <em>127 героев · 5 подсказок</em>
+          <em>127 героев · 4 подсказки</em>
         </span>
       </button>
       <button type="button" class="mode-card" data-mode="item">
@@ -2135,7 +2135,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
           <span class="mode-card-icon">◈</span>
           <strong>Предметы</strong>
           <span>Цена, эффект и компоненты</span>
-          <em>171 предмет · 5 подсказок</em>
+          <em>171 предмет · 4 подсказки</em>
         </span>
       </button>
       <button type="button" class="mode-card" data-mode="mix">
@@ -2145,7 +2145,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
           <span class="mode-card-icon">✦</span>
           <strong>Микс</strong>
           <span>Герои и предметы вперемешку</span>
-          <em>Случайный порядок · 5 подсказок</em>
+          <em>Случайный порядок · 4 подсказки</em>
         </span>
       </button>
       <button type="button" class="mode-card" data-mode="duel">
@@ -2344,7 +2344,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
           </form>
 
           <div class="actions">
-            <button class="btn ghost" type="button" id="hintBtn">Ещё подсказка −15</button>
+            <button class="btn ghost" type="button" id="hintBtn">Подсказка −20%</button>
             <button class="btn ghost danger" type="button" id="skipBtn">Показать ответ</button>
           </div>
 
@@ -2364,7 +2364,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
         <section class="panel">
           <h2>Как играть</h2>
           <ol class="rules">
-            <li>Первая подсказка открыта сразу и бесплатно.</li>
+            <li>Доступны 4 подсказки; первая снижает награду на 20%.</li>
             <li>Следующие подсказки уменьшают награду — точная цена видна на кнопке.</li>
             <li>После последней подсказки даётся одна попытка.</li>
             <li>Ошибка отнимает 10 очков.</li>
@@ -2566,9 +2566,9 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
   var ATK = { Melee: "Ближний бой", Ranged: "Дальний бой" };
 
   var MAX_POINTS = 100;
-  var HINT_SCHEDULE = [0, 30, 50, 80];
+  var HINT_SCHEDULE = [20, 30, 70, 0];
   var MISS_COST = 10;
-  var MIN_POINTS = 10;
+  var MIN_POINTS = 0;
   var BEST_KEY = "dota2quiz.best";
   var NET_KEY = "dota2quiz.net";
   var NET_POLL_MS = 1500;
@@ -2581,13 +2581,13 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     best: 0,
     current: null,
     candidates: [],
-    revealed: 1,
+    revealed: 0,
     wrong: 0,
     finished: false,
     roundPoints: 0,
     lastChance: false,
     hintSchedule: HINT_SCHEDULE.slice(),
-    startHints: 1,
+    startHints: 0,
     recent: [],
     suggestions: [],
     activeIndex: -1,
@@ -2769,87 +2769,69 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
   function heroHints(hero) {
     var attr = ATTR[hero.attr] || { label: hero.attr, cls: "" };
     var texts = (window.HINT_TEXTS && window.HINT_TEXTS.heroes && window.HINT_TEXTS.heroes[hero.key]) || {};
-    var media = (window.HINT_MEDIA && window.HINT_MEDIA.heroes && window.HINT_MEDIA.heroes[hero.key]) || {};
-    var ability = media.abilities && media.abilities[texts.abilityIndex || 0];
-    var intro = texts.intro || ("Это герой " + attr.label.toLowerCase() + ". " + (hero.atk === "Ranged" ? "Атакует издалека." : "Дерётся вблизи."));
-    var abilityText = texts.ability || "У него есть способность, которая помогает в бою.";
-    var ability2Text = texts.ability2 || texts.role || "У него есть ещё одна способность для боя.";
-    var finalText = texts.final || ("Название начинается на «" + hero.name.charAt(0) + "».");
-
+    var abilityIndex2 = Number.isInteger(texts.abilityIndex2) ? texts.abilityIndex2 : 1;
+    var ability2FromData = hero.absRu && hero.absRu[abilityIndex2] ? shorten(hero.absRu[abilityIndex2], 220) : "";
+    var intro = texts.appearance || texts.intro || ("Основной атрибут героя — " + attr.label.toLowerCase() + ". " +
+      (hero.atk === "Ranged" ? "Атакует с расстояния." : "Сражается в ближнем бою.") +
+      (roleList(hero).length ? " Роль: " + roleList(hero).slice(0, 2).join(", ").toLowerCase() + "." : ""));
+    var abilityText = texts.ability || (hero.absRu && hero.absRu[0] ? shorten(hero.absRu[0], 220) : "Одна из его способностей помогает контролировать противников.");
+    var ability2Text = texts.ability2 || ability2FromData || (hero.absRu && hero.absRu[1] ? shorten(hero.absRu[1], 220) : "");
+    if (!ability2Text || /оглушает или замедляет врагов, мешая им двигаться и атаковать/i.test(ability2Text)) {
+      ability2Text = ability2FromData || abilityText;
+    }
     return [
-      {
-        label: "Общее",
-        cls: attr.cls,
-        text: intro
-      },
-      {
-        label: "Способность 1",
-        text: abilityText
-      },
-      {
-        label: "Способность 2",
-        text: ability2Text
-      },
-      {
-        label: "Первая буква",
-        final: true,
-        text: finalText
-      }
+      { label: texts.appearance ? "Внешность" : "Общее", cls: attr.cls, text: intro },
+      { label: "Способность", text: abilityText },
+      { label: "Особая механика", text: ability2Text || "Обрати внимание на роль и стиль игры этого героя.", final: true },
+      { label: "Первая буква", text: "Название героя начинается на «" + String(hero.name || "?").charAt(0).toUpperCase() + "»." }
     ];
   }
 
   function itemHints(item) {
     var texts = (window.HINT_TEXTS && window.HINT_TEXTS.items && window.HINT_TEXTS.items[item.key]) || {};
-    var media = (window.HINT_MEDIA && window.HINT_MEDIA.items && window.HINT_MEDIA.items[item.key]) || {};
-    var comps = media.comps || [];
-    var buildText = texts.build || ((item.comps || []).length
-      ? "Собирается из: " + item.comps.join(", ") + "."
-      : "Покупается готовым, без компонентов.");
-
+    var stats = Array.isArray(item.statsRu) ? item.statsRu.filter(Boolean) : [];
+    var components = Array.isArray(item.comps) ? item.comps.filter(Boolean) : [];
+    var purpose = texts.purpose || (item.catRu ? "Категория предмета: " + item.catRu + "." : "Предмет усиливает героя.");
+    var effect = texts.effect || item.descRu || "Его эффект помогает получить преимущество в бою.";
+    var strong = texts.build || (components.length
+      ? "Собирается из компонентов: " + components.join(", ") + "."
+      : (stats.length ? "Даёт характеристики: " + stats.join(", ") + "." : (item.descRu || effect)));
     return [
-      {
-        label: "Назначение",
-        text: texts.purpose || "Это предмет, который усиливает героя."
-      },
-      {
-        label: "Сборка",
-        text: buildText
-      },
-      {
-        label: "Эффект",
-        text: texts.effect || "Даёт пассивный бонус."
-      },
-      {
-        label: "Первая буква",
-        final: true,
-        text: texts.final || ("Название начинается на «" + item.name.charAt(0) + "».")
-      }
+      { label: "Назначение", text: purpose },
+      { label: "Эффект", text: effect },
+      { label: "Характеристики и сборка", text: strong, final: true },
+      { label: "Первая буква", text: "Название предмета начинается на «" + String(item.name || "?").charAt(0).toUpperCase() + "»." }
     ];
   }
 
   function maxHintCount() {
-    return state.current ? state.current.hints.length : 1;
+    return state.current ? Math.min(4, state.current.hints.length) : 4;
   }
 
-  function hintPenaltyAt(index) {
-    var schedule = state.hintSchedule && state.hintSchedule.length ? state.hintSchedule : HINT_SCHEDULE;
-    var safe = Math.max(0, Math.min(index, schedule.length - 1));
-    return Number(schedule[safe]) || 0;
+  // Первые четыре подсказки снимают 20%, 30% и 70% от оставшихся очков.
+  // Четвёртая открывает первую букву названия без дополнительного штрафа.
+  function scoreAfterHints(count) {
+    var score = MAX_POINTS;
+    var rates = [20, 30, 70];
+    for (var i = 0; i < Math.min(count, rates.length); i++) {
+      score = score * (1 - rates[i] / 100);
+    }
+    return Math.max(0, Math.round(score));
   }
 
   function currentHintPenalty() {
-    return hintPenaltyAt(state.revealed - 1);
+    return MAX_POINTS - scoreAfterHints(state.revealed);
   }
 
   function nextHintLoss() {
     if (state.revealed >= maxHintCount()) return 0;
-    return Math.max(0, hintPenaltyAt(state.revealed) - hintPenaltyAt(state.revealed - 1));
+    return Math.max(0, scoreAfterHints(state.revealed) - scoreAfterHints(state.revealed + 1));
   }
 
   function potential() {
     return Math.max(
       MIN_POINTS,
-      MAX_POINTS - currentHintPenalty() - state.wrong * MISS_COST
+      scoreAfterHints(state.revealed) - state.wrong * MISS_COST
     );
   }
 
@@ -3055,7 +3037,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     state.duel = null;
     state.mode = "duel";
     state.finished = false;
-    state.revealed = 1;
+    state.revealed = 0;
     state.wrong = 0;
     state.roundPoints = 0;
     state.lastChance = false;
@@ -3600,7 +3582,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     }
 
     state.round += 1;
-    state.revealed = 1;
+    state.revealed = 0;
     state.wrong = 0;
     state.finished = false;
     state.roundPoints = 0;
@@ -3670,8 +3652,8 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 
     els.question.textContent = kind === "hero" ? "Кто этот герой?" : "Какой это предмет?";
     els.subtitle.textContent = kind === "hero"
-      ? "Первая подсказка уже открыта. Следующие уменьшают награду."
-      : "Первая подсказка уже открыта. Следующие уменьшают награду. Название — как в клиенте Dota 2.";
+      ? "Доступны 4 подсказки. Каждая снижает награду за правильный ответ."
+      : "Доступны 4 подсказки. Каждая снижает награду за правильный ответ. Название — как в клиенте Dota 2.";
     els.input.placeholder = kind === "hero" ? "Имя героя…" : "Название предмета…";
     renderHints();
     renderStats();
@@ -4519,7 +4501,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
           return Math.max(0, Math.min(100, Number(value) || 0));
         });
       }
-      if (typeof cfg.startHints === "number") state.startHints = Math.max(1, cfg.startHints);
+      if (typeof cfg.startHints === "number") state.startHints = Math.max(0, Math.min(4, cfg.startHints));
     },
     setNetConfig: function (cfg) { net.cfg = cfg; },
     openDuelSetup: openDuelSetup,
@@ -4556,9 +4538,9 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
   var adminAuthBusy = false;
   var AVATARS = ["◆", "✦", "⚔", "◈", "☄", "♜"];
   var DIFFICULTY = {
-    easy: { label: "Лёгкая", hintSchedule: [0, 20, 35, 60], startHints: 1, time: 45, xp: 1 },
-    normal: { label: "Средняя", hintSchedule: [0, 30, 50, 80], startHints: 1, time: 30, xp: 1.15 },
-    hard: { label: "Сложная", hintSchedule: [0, 40, 65, 85], startHints: 1, time: 20, xp: 1.3 }
+    easy: { label: "Лёгкая", hintSchedule: [20, 50, 120], startHints: 0, time: 45, xp: 1 },
+    normal: { label: "Средняя", hintSchedule: [20, 50, 120], startHints: 0, time: 30, xp: 1.15 },
+    hard: { label: "Сложная", hintSchedule: [20, 50, 120], startHints: 0, time: 20, xp: 1.3 }
   };
   var MODE_LABEL = { hero: "Герои", item: "Предметы", mix: "Микс", duel: "Дуэль" };
   var RARITY = { common: "Обычное", rare: "Редкое", epic: "Эпическое", legendary: "Легендарное" };
@@ -5327,7 +5309,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     saveProfile();
 
     DQ.setMode(mode);
-    DQ.setGameConfig({ hintSchedule: diff.hintSchedule, startHints: 1 });
+    DQ.setGameConfig({ hintSchedule: diff.hintSchedule, startHints: 0 });
 
     session = {
       mode: mode,
@@ -5483,6 +5465,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     profile.stats.heroCorrect += s.results.filter(function (r) { return r.kind === "hero" && r.outcome === "correct"; }).length;
     profile.stats.itemCorrect += s.results.filter(function (r) { return r.kind === "item" && r.outcome === "correct"; }).length;
     profile.stats.bestStreak = Math.max(profile.stats.bestStreak, DQ.getState().streak || 0);
+    DQ.getState().streak = 0;
     profile.stats.totalTime += duration;
 
     var ms = modeStatsFor(s.mode);
@@ -5589,7 +5572,7 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     st.online = false;
     session = null;
     var diff = DIFFICULTY[profile.settings.difficulty] || DIFFICULTY.normal;
-    DQ.setGameConfig({ hintSchedule: diff.hintSchedule, startHints: 1 });
+    DQ.setGameConfig({ hintSchedule: diff.hintSchedule, startHints: 0 });
     stopTimer();
     showView("play", true);
     DQ.openDuelSetup();
