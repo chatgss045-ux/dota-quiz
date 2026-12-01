@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dota Quiz — арена знаний</title>
 <meta name="description" content="Dota Quiz: герои, предметы, микс и онлайн-дуэли. Профиль, уровни, достижения, ежедневные испытания и рейтинг игроков.">
-<meta name="app-version" content="2026.12.02.1">
+<meta name="app-version" content="2026.12.02.3">
 <script>
 try {
   if (window.localStorage.getItem("dota2quiz.theme") === "newyear") {
@@ -2176,7 +2176,7 @@ body.is-banned { overflow: hidden; }
   color: var(--muted);
   font-size: 18px;
   line-height: 1;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .theme-toggle:hover {
@@ -2206,7 +2206,7 @@ body.is-banned { overflow: hidden; }
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 3;
+  z-index: 1;
   opacity: 0.72;
 }
 
@@ -2214,241 +2214,650 @@ body.is-banned { overflow: hidden; }
   .snow-canvas { display: none !important; }
 }
 
-/* ---------- Winter theme ---------- */
+/* ---------- Midnight Christmas palette ---------- */
 
 html.theme-newyear {
-  --bg: #08131f;
-  --surface: #0f2133;
-  --surface-2: #153048;
-  --surface-3: #1b3b57;
-  --line: rgba(170, 220, 255, 0.12);
-  --line-strong: rgba(170, 220, 255, 0.22);
-  --text: #eef7ff;
-  --muted: #a8c0d6;
-  --muted-2: #7d99b3;
-  --gold: #8fd3ff;
-  --gold-soft: rgba(143, 211, 255, 0.14);
-  --accent: #9bdcff;
-  --red: #d05a6e;
-  --green: #6fd6ad;
-  --shadow: 0 24px 60px rgba(0, 10, 20, 0.55);
+  --bg: #080f1d;
+  --surface: #101c31;
+  --surface-2: #14243b;
+  --surface-3: #1b304a;
+  --line: rgba(139, 216, 255, 0.14);
+  --line-strong: rgba(139, 216, 255, 0.28);
+  --text: #f1f7ff;
+  --muted: #9eadc2;
+  --muted-2: #7488a3;
+  --gold: #f4c978;
+  --gold-soft: rgba(244, 201, 120, 0.14);
+  --accent: #8bd8ff;
+  --red: #d95d6e;
+  --green: #65cfcb;
+  --shadow: 0 24px 60px rgba(0, 8, 18, 0.55);
 }
+
+/* ---------- Winter background ---------- */
 
 html.theme-newyear body {
   background:
-    radial-gradient(1200px 700px at 50% -10%, rgba(120, 200, 255, 0.10), transparent 60%),
-    var(--bg);
+    radial-gradient(1100px 700px at 50% -12%, rgba(101, 207, 203, 0.12), transparent 62%),
+    radial-gradient(900px 620px at 84% 6%, rgba(139, 216, 255, 0.10), transparent 58%),
+    linear-gradient(180deg, #080f1d 0%, #0b1628 46%, #080f1d 100%);
 }
 
 html.theme-newyear body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-image:
-    linear-gradient(rgba(190, 230, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(190, 230, 255, 0.035) 1px, transparent 1px);
-  mask-image: radial-gradient(1100px 650px at 50% 0%, #000 15%, transparent 80%);
+    radial-gradient(1.4px 1.4px at 24px 36px, rgba(241, 247, 255, 0.75), transparent 62%),
+    radial-gradient(1px 1px at 118px 92px, rgba(241, 247, 255, 0.55), transparent 62%),
+    radial-gradient(1.6px 1.6px at 208px 48px, rgba(139, 216, 255, 0.65), transparent 62%),
+    radial-gradient(1px 1px at 286px 170px, rgba(241, 247, 255, 0.45), transparent 62%),
+    radial-gradient(1.2px 1.2px at 72px 248px, rgba(101, 207, 203, 0.55), transparent 62%),
+    radial-gradient(1px 1px at 176px 300px, rgba(241, 247, 255, 0.40), transparent 62%),
+    linear-gradient(rgba(139, 216, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 216, 255, 0.025) 1px, transparent 1px);
+  background-size: 320px 320px, 320px 320px, 320px 320px, 320px 320px, 320px 320px, 320px 320px, 72px 72px, 72px 72px;
+  background-repeat: repeat;
+  mask-image: radial-gradient(1200px 820px at 50% 0%, #000 30%, transparent 92%);
+}
+
+html.theme-newyear body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 320px at 10% 18%, rgba(244, 201, 120, 0.10), transparent 70%),
+    radial-gradient(680px 420px at 90% 28%, rgba(139, 216, 255, 0.12), transparent 72%),
+    radial-gradient(820px 500px at 52% 112%, rgba(101, 207, 203, 0.10), transparent 70%);
+  animation: winterBreath 16s ease-in-out infinite alternate;
 }
 
 html.theme-newyear .page-glow {
   background:
-    radial-gradient(900px 540px at 10% -8%, rgba(80, 170, 230, 0.18), transparent 62%),
-    radial-gradient(820px 520px at 92% -6%, rgba(120, 220, 255, 0.10), transparent 60%),
-    radial-gradient(800px 500px at 50% 112%, rgba(30, 90, 130, 0.18), transparent 70%);
+    radial-gradient(900px 540px at 12% -8%, rgba(101, 207, 203, 0.16), transparent 62%),
+    radial-gradient(820px 520px at 92% -6%, rgba(139, 216, 255, 0.12), transparent 60%),
+    radial-gradient(800px 500px at 50% 112%, rgba(244, 201, 120, 0.05), transparent 70%);
 }
 
+html.theme-newyear .app-main,
+html.theme-newyear .app-footer {
+  z-index: 2;
+}
+
+@keyframes winterBreath {
+  from { opacity: 0.72; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.025); }
+}
+
+/* ---------- Header and profile ---------- */
+
 html.theme-newyear .app-header {
-  background: rgba(8, 19, 31, 0.82);
-  border-bottom-color: rgba(170, 220, 255, 0.14);
+  background: linear-gradient(180deg, rgba(8, 15, 29, 0.94), rgba(8, 15, 29, 0.74));
+  border-bottom: 1px solid rgba(139, 216, 255, 0.16);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.04) inset, 0 16px 44px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(1.15);
 }
 
 html.theme-newyear .brand-mark {
-  color: #062434;
-  background: linear-gradient(145deg, #c8edff, #63bce9);
-  box-shadow: 0 8px 24px rgba(99, 188, 233, 0.28), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  color: #041421;
+  background: linear-gradient(145deg, #d8f3ff, #7fc8f8 55%, #4a9fd1);
+  box-shadow: 0 8px 26px rgba(90, 180, 230, 0.32), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
 }
 
-html.theme-newyear .brand-text small { color: var(--accent); }
+html.theme-newyear .brand-text strong { color: #f1f7ff; }
+html.theme-newyear .brand-text small { color: var(--gold); }
 
-html.theme-newyear .nav-link.is-active {
-  color: #062434;
-  background: linear-gradient(180deg, #b5e6ff, #6cc2ed);
-  box-shadow: 0 6px 18px rgba(108, 194, 237, 0.24);
+html.theme-newyear .app-nav,
+html.theme-newyear .seg {
+  background: rgba(8, 15, 29, 0.55);
+  border-color: rgba(139, 216, 255, 0.16);
+}
+
+html.theme-newyear .nav-link.is-active,
+html.theme-newyear .seg-btn.is-active {
+  color: #041421;
+  background: linear-gradient(180deg, #c3ebff, #7fc8f8);
+  box-shadow: 0 8px 22px rgba(90, 180, 230, 0.24), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
 }
 
 html.theme-newyear .profile-chip {
-  background: rgba(143, 211, 255, 0.055);
-  border-color: rgba(170, 220, 255, 0.16);
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.88), rgba(16, 28, 49, 0.78));
+  border-color: rgba(139, 216, 255, 0.20);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.06) inset, 0 8px 22px rgba(0, 0, 0, 0.22);
 }
 
 html.theme-newyear .profile-chip:hover {
-  border-color: rgba(143, 211, 255, 0.5);
-  background: rgba(143, 211, 255, 0.10);
+  border-color: rgba(139, 216, 255, 0.50);
+  background: linear-gradient(180deg, rgba(34, 60, 90, 0.92), rgba(20, 36, 59, 0.85));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), 0 0 24px rgba(139, 216, 255, 0.10);
+}
+
+html.theme-newyear .profile-chip .avatar,
+html.theme-newyear .profile-hero .avatar,
+html.theme-newyear .podium-avatar,
+html.theme-newyear .leader-row .avatar {
+  box-shadow: 0 0 0 1px rgba(139, 216, 255, 0.48), 0 0 20px rgba(139, 216, 255, 0.16);
+}
+
+html.theme-newyear .avatar[data-avatar="0"] {
+  color: #062434;
+  background: linear-gradient(145deg, #c3ebff, #5fb7e8);
+  box-shadow: 0 0 0 1px rgba(139, 216, 255, 0.48), 0 0 20px rgba(139, 216, 255, 0.18);
+}
+
+html.theme-newyear .profile-chip-bar,
+html.theme-newyear .xp-track,
+html.theme-newyear .achievement-progress,
+html.theme-newyear .session-progress {
+  background: rgba(241, 247, 255, 0.10);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.04) inset;
 }
 
 html.theme-newyear .profile-chip-bar span,
-html.theme-newyear .xp-track span {
-  background: linear-gradient(90deg, #7fc8f8, #d8f3ff);
+html.theme-newyear .xp-track span,
+html.theme-newyear .achievement-progress span,
+html.theme-newyear .session-progress span {
+  background: linear-gradient(90deg, #65cfcb, #8bd8ff 55%, #d8f3ff);
+  box-shadow: 0 0 14px rgba(139, 216, 255, 0.35);
+}
+
+html.theme-newyear .theme-toggle[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: rgba(244, 201, 120, 0.45);
+  background: rgba(244, 201, 120, 0.11);
+  box-shadow: 0 0 22px rgba(244, 201, 120, 0.14), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+/* ---------- Surfaces, cards, panels ---------- */
+
+html.theme-newyear .panel,
+html.theme-newyear .modal-card,
+html.theme-newyear .admin-card,
+html.theme-newyear .admin-panel,
+html.theme-newyear .level-card,
+html.theme-newyear .daily-card,
+html.theme-newyear .stat-card,
+html.theme-newyear .achievement-card,
+html.theme-newyear .podium-card,
+html.theme-newyear .leader-panel,
+html.theme-newyear .history-row,
+html.theme-newyear .review-row,
+html.theme-newyear .admin-row,
+html.theme-newyear .admin-user-row,
+html.theme-newyear .handoff-card,
+html.theme-newyear .scorebox,
+html.theme-newyear .fb-card {
+  border-color: rgba(139, 216, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(139, 216, 255, 0.045), transparent 38%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.72), rgba(20, 36, 59, 0.94));
+  box-shadow:
+    0 18px 44px rgba(0, 8, 18, 0.34),
+    0 1px 0 rgba(241, 247, 255, 0.055) inset;
+}
+
+html.theme-newyear .panel,
+html.theme-newyear .modal-card,
+html.theme-newyear .admin-card,
+html.theme-newyear .handoff-card {
+  position: relative;
+}
+
+html.theme-newyear .panel::before,
+html.theme-newyear .modal-card::before,
+html.theme-newyear .admin-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(139, 216, 255, 0.38), transparent);
+  opacity: 0.7;
 }
 
 html.theme-newyear .home-hero {
-  background: #0c1d2d;
-  border-color: rgba(170, 220, 255, 0.16);
+  background: #0c1b2e;
+  border-color: rgba(139, 216, 255, 0.16);
+  box-shadow: 0 30px 80px rgba(0, 6, 14, 0.55), 0 1px 0 rgba(241, 247, 255, 0.06) inset;
 }
 
 html.theme-newyear .home-hero-bg {
-  opacity: 0.40;
-  filter: saturate(0.55) brightness(0.9);
+  opacity: 0.34;
+  filter: saturate(0.5) brightness(0.86);
 }
 
 html.theme-newyear .home-hero-shade {
   background:
-    linear-gradient(90deg, rgba(8, 19, 31, 0.96) 0%, rgba(8, 19, 31, 0.78) 55%, rgba(8, 19, 31, 0.58) 100%),
-    linear-gradient(0deg, rgba(8, 19, 31, 0.92), transparent 55%);
+    linear-gradient(90deg, rgba(8, 15, 29, 0.97) 0%, rgba(8, 15, 29, 0.82) 55%, rgba(8, 15, 29, 0.62) 100%),
+    linear-gradient(0deg, rgba(8, 15, 29, 0.94), transparent 58%);
 }
 
-html.theme-newyear .home-hero-content p { color: #b9cfe2; }
+html.theme-newyear .home-hero-content p { color: #b9cee4; }
+
+html.theme-newyear .eyebrow {
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(244, 201, 120, 0.25);
+}
 
 html.theme-newyear .home-hero-stats div {
-  background: rgba(10, 26, 42, 0.58);
-  border-color: rgba(170, 220, 255, 0.16);
-}
-
-html.theme-newyear .panel {
-  background:
-    linear-gradient(180deg, rgba(143, 211, 255, 0.045), transparent 42%),
-    var(--surface);
-  border-color: rgba(170, 220, 255, 0.13);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.62), rgba(16, 28, 49, 0.58));
+  border-color: rgba(139, 216, 255, 0.16);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.04) inset;
 }
 
 html.theme-newyear .mode-card {
-  border-color: rgba(170, 220, 255, 0.14);
-  background: var(--surface);
+  border-color: rgba(139, 216, 255, 0.14);
+  background: linear-gradient(180deg, #14243b, #101c31);
+  box-shadow: 0 18px 44px rgba(0, 8, 18, 0.30), 0 1px 0 rgba(241, 247, 255, 0.05) inset;
 }
 
 html.theme-newyear .mode-card img {
-  filter: saturate(0.72) brightness(0.88);
-  opacity: 0.72;
+  filter: saturate(0.62) brightness(0.82) hue-rotate(8deg);
+  opacity: 0.66;
 }
 
 html.theme-newyear .mode-card-shade {
-  background: linear-gradient(180deg, rgba(8, 19, 31, 0.06) 10%, rgba(8, 19, 31, 0.72) 55%, rgba(8, 19, 31, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(8, 15, 29, 0.08) 8%, rgba(8, 15, 29, 0.74) 52%, rgba(8, 15, 29, 0.98) 100%);
 }
 
 html.theme-newyear .mode-card-icon {
-  border-color: rgba(143, 211, 255, 0.42);
-  background: rgba(143, 211, 255, 0.12);
+  border-color: rgba(139, 216, 255, 0.38);
+  background: rgba(139, 216, 255, 0.10);
   color: var(--accent);
+  box-shadow: 0 0 18px rgba(139, 216, 255, 0.10);
 }
 
-html.theme-newyear .mode-card:hover {
-  border-color: rgba(143, 211, 255, 0.48);
-  box-shadow: 0 24px 50px rgba(40, 130, 190, 0.18);
-}
-
-html.theme-newyear .mode-card-body > span:not(.mode-card-icon) { color: #b8cadb; }
+html.theme-newyear .mode-card-body > span:not(.mode-card-icon) { color: #b8cbdf; }
+html.theme-newyear .mode-card-body em { color: #8fa6bf; }
 
 html.theme-newyear .daily-card {
-  border-color: rgba(143, 211, 255, 0.30);
+  border-color: rgba(244, 201, 120, 0.24);
   background:
-    radial-gradient(240px 120px at 0% 0%, rgba(143, 211, 255, 0.16), transparent 70%),
-    rgba(10, 26, 42, 0.82);
+    radial-gradient(260px 140px at 0% 0%, rgba(244, 201, 120, 0.10), transparent 70%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.72), rgba(20, 36, 59, 0.94));
 }
 
-html.theme-newyear .seg-btn.is-active {
-  color: #062434;
-  background: linear-gradient(180deg, #b5e6ff, #6cc2ed);
+html.theme-newyear .daily-card h3 { color: var(--gold); }
+
+html.theme-newyear .stat-card span,
+html.theme-newyear .level-card-top span { color: var(--muted-2); }
+
+html.theme-newyear .achievement-card.is-unlocked {
+  border-color: rgba(244, 201, 120, 0.30);
+  background:
+    radial-gradient(220px 120px at 0% 0%, rgba(244, 201, 120, 0.10), transparent 70%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.78), rgba(20, 36, 59, 0.94));
 }
 
-html.theme-newyear .session-progress span {
-  background: linear-gradient(90deg, #7fc8f8, #d8f3ff);
+html.theme-newyear .achievement-card.is-unlocked .achievement-icon {
+  border-color: rgba(244, 201, 120, 0.42);
+  background: rgba(244, 201, 120, 0.12);
+  color: var(--gold);
+  box-shadow: 0 0 18px rgba(244, 201, 120, 0.12);
 }
 
-html.theme-newyear .timer {
-  background: rgba(143, 211, 255, 0.10);
-  border-color: rgba(143, 211, 255, 0.28);
+html.theme-newyear .podium-card.is-first {
+  border-color: rgba(244, 201, 120, 0.46);
+  background:
+    radial-gradient(240px 130px at 50% 0%, rgba(244, 201, 120, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.82), rgba(20, 36, 59, 0.94));
+  box-shadow: 0 20px 50px rgba(0, 8, 18, 0.34), 0 0 28px rgba(244, 201, 120, 0.10);
 }
 
-html.theme-newyear .hint {
-  border-left-color: rgba(143, 211, 255, 0.45);
-  background: rgba(143, 211, 255, 0.04);
+html.theme-newyear .podium-card.is-first .podium-place,
+html.theme-newyear .podium-xp { color: var(--gold); }
+
+html.theme-newyear .leader-row { border-bottom-color: rgba(139, 216, 255, 0.09); }
+html.theme-newyear .leader-row.is-head { color: #7f95ad; }
+html.theme-newyear .leader-row.is-me {
+  background: rgba(139, 216, 255, 0.075);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+html.theme-newyear .leader-rank { color: #8ea5bd; }
+
+html.theme-newyear .history-row .win { color: var(--green); }
+html.theme-newyear .history-row .loss { color: #ff8d99; }
+
+html.theme-newyear .review-row.ok {
+  border-color: rgba(101, 207, 203, 0.30);
+  background: linear-gradient(180deg, rgba(101, 207, 203, 0.09), rgba(16, 28, 49, 0.92));
+}
+html.theme-newyear .review-row.bad {
+  border-color: rgba(217, 93, 110, 0.36);
+  background: linear-gradient(180deg, rgba(217, 93, 110, 0.09), rgba(16, 28, 49, 0.92));
 }
 
-html.theme-newyear .hint.is-final {
-  border-color: rgba(143, 211, 255, 0.40);
-  border-left-color: var(--accent);
-  background: linear-gradient(90deg, rgba(143, 211, 255, 0.12), rgba(30, 90, 130, 0.05));
-}
-
-html.theme-newyear .fb-explain {
-  border-left-color: rgba(143, 211, 255, 0.5);
-}
+/* ---------- Buttons ---------- */
 
 html.theme-newyear .btn.primary {
-  color: #062434;
-  background: linear-gradient(180deg, #c3ebff, #6fc4ef);
-  box-shadow: 0 10px 26px rgba(111, 196, 239, 0.26), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  position: relative;
+  overflow: hidden;
+  color: #041421;
+  border-color: rgba(241, 247, 255, 0.38);
+  background: linear-gradient(180deg, #d3f2ff 0%, #8bd8ff 48%, #5fb7e8 100%);
+  box-shadow:
+    0 12px 30px rgba(80, 170, 220, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html.theme-newyear .btn.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 46%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.55s ease;
 }
 
 html.theme-newyear .btn.primary:hover {
-  background: linear-gradient(180deg, #d3f2ff, #80cff5);
-  box-shadow: 0 14px 30px rgba(111, 196, 239, 0.32), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+  background: linear-gradient(180deg, #e0f7ff 0%, #a4e4ff 48%, #6fc6f0 100%);
+  box-shadow:
+    0 16px 38px rgba(80, 170, 220, 0.36),
+    0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  transform: translateY(-2px);
 }
 
+html.theme-newyear .btn.primary:hover::after { transform: translateX(130%); }
+
 html.theme-newyear .btn.ghost {
-  color: #d4e6f4;
-  background: rgba(143, 211, 255, 0.045);
-  border-color: rgba(170, 220, 255, 0.20);
+  color: #dcebfa;
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.58), rgba(16, 28, 49, 0.58));
+  border-color: rgba(139, 216, 255, 0.22);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.04) inset;
 }
 
 html.theme-newyear .btn.ghost:hover {
-  background: rgba(143, 211, 255, 0.09);
-  border-color: rgba(170, 220, 255, 0.32);
+  background: linear-gradient(180deg, rgba(34, 60, 90, 0.72), rgba(20, 36, 59, 0.70));
+  border-color: rgba(139, 216, 255, 0.40);
+  box-shadow: 0 0 22px rgba(139, 216, 255, 0.08), 0 1px 0 rgba(241, 247, 255, 0.06) inset;
 }
+
+html.theme-newyear .btn.ghost.danger,
+html.theme-newyear .btn.ghost.danger:hover {
+  color: #ffb3be;
+  border-color: rgba(217, 93, 110, 0.55);
+  background: rgba(217, 93, 110, 0.08);
+  box-shadow: none;
+}
+
+html.theme-newyear .link-btn { color: var(--accent); }
 
 html.theme-newyear .chip {
   color: var(--accent);
-  background: rgba(143, 211, 255, 0.12);
-  border-color: rgba(143, 211, 255, 0.30);
+  background: rgba(139, 216, 255, 0.10);
+  border-color: rgba(139, 216, 255, 0.28);
 }
 
 html.theme-newyear .duel-tab.is-active {
-  background: rgba(143, 211, 255, 0.14);
   color: var(--accent);
+  background: rgba(139, 216, 255, 0.12);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.05) inset;
 }
 
-html.theme-newyear .seg,
-html.theme-newyear .app-nav {
-  background: rgba(143, 211, 255, 0.045);
-  border-color: rgba(170, 220, 255, 0.16);
+html.theme-newyear .avatar-choice { background: rgba(139, 216, 255, 0.06); }
+html.theme-newyear .avatar-choice.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(139, 216, 255, 0.18);
 }
+
+/* ---------- Inputs ---------- */
 
 html.theme-newyear input,
 html.theme-newyear select,
-html.theme-newyear textarea {
-  background-color: rgba(10, 26, 42, 0.72);
-  border-color: rgba(170, 220, 255, 0.18);
+html.theme-newyear textarea,
+html.theme-newyear .duel-field input,
+html.theme-newyear .net-share input {
+  background-color: rgba(8, 15, 29, 0.62);
+  border-color: rgba(139, 216, 255, 0.18);
   color: var(--text);
+  box-shadow: 0 1px 0 rgba(241, 247, 255, 0.03) inset;
 }
 
 html.theme-newyear input:focus,
 html.theme-newyear select:focus,
 html.theme-newyear textarea:focus {
-  border-color: rgba(143, 211, 255, 0.55);
-  box-shadow: 0 0 0 3px rgba(143, 211, 255, 0.12);
+  border-color: rgba(139, 216, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(139, 216, 255, 0.12), 0 1px 0 rgba(241, 247, 255, 0.04) inset;
+  outline: none;
 }
 
-html.theme-newyear .scorebox,
-html.theme-newyear .play-hud .scorebox {
-  background: var(--surface);
-  border-color: rgba(170, 220, 255, 0.14);
+html.theme-newyear input::placeholder,
+html.theme-newyear textarea::placeholder { color: #7287a0; }
+
+html.theme-newyear #guessInput {
+  background-color: rgba(8, 15, 29, 0.72);
+  border-color: rgba(139, 216, 255, 0.28);
+  color: var(--text);
 }
 
-html.theme-newyear .leader-row.is-me {
-  background: rgba(143, 211, 255, 0.08);
+html.theme-newyear #guessInput:focus {
+  border-color: rgba(139, 216, 255, 0.62);
+  box-shadow: 0 0 0 3px rgba(139, 216, 255, 0.14), 0 0 24px rgba(139, 216, 255, 0.08);
+}
+
+html.theme-newyear .guess.last-chance-on #guessInput {
+  border-color: rgba(217, 93, 110, 0.65);
+  background: rgba(217, 93, 110, 0.08);
+}
+
+html.theme-newyear .guess.last-chance-on #guessInput:focus {
+  box-shadow: 0 0 0 3px rgba(217, 93, 110, 0.18);
+}
+
+/* ---------- Game ---------- */
+
+html.theme-newyear .play-hud .scorebox,
+html.theme-newyear .scorebox {
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.66), rgba(16, 28, 49, 0.78));
+  border-color: rgba(139, 216, 255, 0.16);
+  box-shadow: 0 12px 30px rgba(0, 8, 18, 0.28), 0 1px 0 rgba(241, 247, 255, 0.05) inset;
+}
+
+html.theme-newyear .question {
+  color: #f1f7ff;
+  text-shadow: 0 0 32px rgba(139, 216, 255, 0.12);
+}
+
+html.theme-newyear .sub { color: #a9bdd2; }
+
+html.theme-newyear .timer {
+  background: rgba(139, 216, 255, 0.09);
+  border-color: rgba(139, 216, 255, 0.28);
+  box-shadow: 0 0 18px rgba(139, 216, 255, 0.08);
+}
+html.theme-newyear .timer b { color: var(--accent); }
+html.theme-newyear .timer i::after { background: var(--accent); box-shadow: 0 0 10px rgba(139, 216, 255, 0.5); }
+
+html.theme-newyear .hint {
+  border-left-color: rgba(139, 216, 255, 0.45);
+  background: rgba(139, 216, 255, 0.035);
+}
+
+html.theme-newyear .hint.is-final {
+  border-color: rgba(139, 216, 255, 0.38);
+  border-left-color: var(--accent);
+  background: linear-gradient(90deg, rgba(139, 216, 255, 0.12), rgba(27, 48, 74, 0.08));
+}
+
+html.theme-newyear .hint.is-final .hint-num {
+  color: #041421;
+  background: linear-gradient(145deg, #d3f2ff, #7fc8f8);
+  border-color: rgba(139, 216, 255, 0.55);
+}
+
+html.theme-newyear .hint-warning { color: #f4c978; }
+
+html.theme-newyear .fb-card {
+  border-color: rgba(101, 207, 203, 0.34);
+  background:
+    radial-gradient(420px 180px at 0% 0%, rgba(101, 207, 203, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.75), rgba(16, 28, 49, 0.95));
+  box-shadow: 0 18px 44px rgba(0, 8, 18, 0.34), 0 0 30px rgba(101, 207, 203, 0.08);
+}
+
+html.theme-newyear .fb-card.miss {
+  border-color: rgba(139, 216, 255, 0.18);
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.75), rgba(16, 28, 49, 0.95));
+  box-shadow: 0 18px 44px rgba(0, 8, 18, 0.34);
+}
+
+html.theme-newyear .fb-card.lost {
+  border-color: rgba(217, 93, 110, 0.42);
+  background:
+    radial-gradient(420px 180px at 0% 0%, rgba(217, 93, 110, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.75), rgba(16, 28, 49, 0.95));
+  box-shadow: 0 18px 44px rgba(0, 8, 18, 0.34), 0 0 26px rgba(217, 93, 110, 0.07);
+}
+
+html.theme-newyear .fb-explain {
+  border-left-color: rgba(139, 216, 255, 0.5);
+  background: rgba(139, 216, 255, 0.045);
+}
+
+/* ---------- Results and rewards ---------- */
+
+html.theme-newyear .results-hero {
+  position: relative;
+  padding: 8px 0 20px;
+}
+
+html.theme-newyear .results-hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -18px;
+  width: 460px;
+  height: 190px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(244, 201, 120, 0.12), transparent 72%);
+  filter: blur(6px);
+  z-index: -1;
+}
+
+html.theme-newyear .results-hero h1 {
+  background: linear-gradient(100deg, #8bd8ff 0%, #f1f7ff 46%, #f4c978 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(139, 216, 255, 0.12));
+}
+
+html.theme-newyear .level-line span:last-child {
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(244, 201, 120, 0.25);
+}
+
+html.theme-newyear .list-row {
+  border-color: rgba(139, 216, 255, 0.10);
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.50), rgba(16, 28, 49, 0.58));
 }
 
 html.theme-newyear .toast {
-  background: #123049;
-  border-color: rgba(170, 220, 255, 0.24);
+  border-color: rgba(139, 216, 255, 0.26);
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.96), rgba(16, 28, 49, 0.98));
+  box-shadow: 0 20px 50px rgba(0, 8, 18, 0.45), 0 0 24px rgba(139, 216, 255, 0.06);
+}
+
+html.theme-newyear .toast-icon {
+  background: rgba(244, 201, 120, 0.12);
+  color: var(--gold);
+}
+
+/* ---------- Modals, rooms, admin ---------- */
+
+html.theme-newyear .modal {
+  background: rgba(3, 8, 16, 0.78);
+  backdrop-filter: blur(14px);
+}
+
+html.theme-newyear .modal-card {
+  border-color: rgba(139, 216, 255, 0.22);
+  backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 30px 80px rgba(0, 6, 14, 0.65), 0 1px 0 rgba(241, 247, 255, 0.07) inset;
+}
+
+html.theme-newyear .handoff-card {
+  background:
+    radial-gradient(300px 160px at 50% 0%, rgba(139, 216, 255, 0.10), transparent 72%),
+    linear-gradient(180deg, #1b304a, #101c31);
+}
+
+html.theme-newyear .admin-panel,
+html.theme-newyear .admin-card {
+  border-color: rgba(139, 216, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(139, 216, 255, 0.04), transparent 40%),
+    linear-gradient(180deg, rgba(27, 48, 74, 0.78), rgba(16, 28, 49, 0.96));
+}
+
+html.theme-newyear .admin-row,
+html.theme-newyear .admin-user-row {
+  background: linear-gradient(180deg, rgba(27, 48, 74, 0.42), rgba(16, 28, 49, 0.52));
+}
+
+html.theme-newyear .admin-user-row.is-banned {
+  border-color: rgba(217, 93, 110, 0.55);
+  background: rgba(217, 93, 110, 0.08);
+}
+
+html.theme-newyear .admin-state.is-ok {
+  color: var(--green);
+  border-color: rgba(101, 207, 203, 0.35);
+  background: rgba(101, 207, 203, 0.08);
+}
+
+html.theme-newyear .admin-state.is-update {
+  color: var(--accent);
+  border-color: rgba(139, 216, 255, 0.35);
+  background: rgba(139, 216, 255, 0.08);
+}
+
+html.theme-newyear .admin-state.is-error {
+  color: #ff9aa6;
+  border-color: rgba(217, 93, 110, 0.45);
+  background: rgba(217, 93, 110, 0.10);
+}
+
+/* ---------- Hover motion ---------- */
+
+html.theme-newyear .mode-card,
+html.theme-newyear .stat-card,
+html.theme-newyear .achievement-card,
+html.theme-newyear .podium-card,
+html.theme-newyear .history-row,
+html.theme-newyear .review-row,
+html.theme-newyear .admin-user-row {
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background-color 0.22s ease;
+}
+
+html.theme-newyear .mode-card:hover,
+html.theme-newyear .stat-card:hover,
+html.theme-newyear .achievement-card:hover,
+html.theme-newyear .podium-card:hover,
+html.theme-newyear .admin-user-row:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 216, 255, 0.38);
+  box-shadow:
+    0 24px 54px rgba(0, 8, 18, 0.42),
+    0 0 26px rgba(139, 216, 255, 0.10),
+    0 1px 0 rgba(241, 247, 255, 0.07) inset;
+}
+
+html.theme-newyear .history-row:hover,
+html.theme-newyear .review-row:hover {
+  border-color: rgba(139, 216, 255, 0.28);
+  box-shadow: 0 0 22px rgba(139, 216, 255, 0.06);
 }
 
 /* ---------- Smooth theme change ---------- */
@@ -2473,15 +2882,26 @@ textarea {
     box-shadow 0.32s ease;
 }
 
+html.theme-newyear ::selection {
+  background: rgba(139, 216, 255, 0.32);
+  color: #f1f7ff;
+}
+
 @media (max-width: 900px) {
   .header-actions { margin-left: auto; }
 }
 
 @media (max-width: 720px) {
   html.theme-newyear .app-header {
-    background: rgba(8, 19, 31, 0.97);
+    background: rgba(8, 15, 29, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  html.theme-newyear .home-hero::after {
+    opacity: 0.5;
   }
   .theme-toggle { width: 38px; height: 38px; font-size: 17px; }
+  .snow-canvas { opacity: 0.60; }
 }
 
 </style>
@@ -7975,15 +8395,17 @@ import {
   }
 
   function makeFlake(randomY) {
+    var large = Math.random() < 0.18;
     return {
       x: Math.random() * width,
       y: randomY ? Math.random() * height : -6,
-      radius: 0.8 + Math.random() * 1.7,
-      speed: 12 + Math.random() * 22,
+      radius: large ? 2.2 + Math.random() * 1.1 : 0.9 + Math.random() * 1.4,
+      speed: large ? 9 + Math.random() * 14 : 14 + Math.random() * 26,
       drift: 6 + Math.random() * 14,
       sway: 0.5 + Math.random() * 0.9,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.22 + Math.random() * 0.45
+      alpha: large ? 0.28 + Math.random() * 0.32 : 0.20 + Math.random() * 0.40,
+      gold: Math.random() < 0.09
     };
   }
 
@@ -7997,7 +8419,7 @@ import {
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    var count = Math.round(Math.min(70, Math.max(22, width / 26)));
+    var count = Math.round(Math.min(120, Math.max(36, width / 13)));
     flakes = [];
     for (var index = 0; index < count; index += 1) {
       flakes.push(makeFlake(true));
@@ -8023,7 +8445,9 @@ import {
       if (flake.x > width + 5) flake.x = -5;
       context.beginPath();
       context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-      context.fillStyle = "rgba(226, 244, 255, " + flake.alpha + ")";
+      context.fillStyle = flake.gold
+        ? "rgba(244, 201, 120, " + (flake.alpha * 0.85) + ")"
+        : "rgba(226, 244, 255, " + flake.alpha + ")";
       context.fill();
     }
     frame = window.requestAnimationFrame(tick);
