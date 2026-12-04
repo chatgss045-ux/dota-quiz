@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dota Quiz — арена знаний</title>
 <meta name="description" content="Dota Quiz: герои, предметы, микс и онлайн-дуэли. Профиль, уровни, достижения, ежедневные испытания и рейтинг игроков.">
-<meta name="app-version" content="2026.12.04.42">
+<meta name="app-version" content="2026.12.04.43">
 <script>
 try {
   if (window.localStorage.getItem("dota2quiz.theme") !== "classic") {
@@ -5356,7 +5356,7 @@ html.theme-newyear .mode-card img { opacity: 1 !important; }
       <span class="invoker-banner-copy">
         <span class="eyebrow">6 режимов · настоящие прокасты</span>
         <strong>INVOKER CHALLENGE</strong>
-        <span>Сферы, Invoke и слоты D/F. Тренируй комбо на скорость и поднимай рекорд.</span>
+        <span>Сферы и Invoke. Тренируй комбо на скорость и поднимай рекорд.</span>
       </span>
       <span class="invoker-banner-cta">Принять вызов</span>
     </button>
@@ -5900,7 +5900,7 @@ html.theme-newyear .mode-card img { opacity: 1 !important; }
         <div class="inv-hero-copy">
           <span class="inv-eyebrow">Тренажёр прокастов · Dota 2</span>
           <h1>INVOKER<br><em>CHALLENGE</em></h1>
-          <p>Настоящие комбо Инвокера на скорость: сферы, Invoke и переключение D/F. Ошибка стоит времени, время стоит очков.</p>
+          <p>Настоящие комбо Инвокера на скорость: сферы и Invoke. Ошибка стоит времени, время стоит очков.</p>
           <div class="inv-hero-stats">
             <div><span>Личный рекорд</span><b id="invBest">0</b></div>
             <div><span>Испытаний</span><b id="invRuns">0</b></div>
@@ -6004,7 +6004,7 @@ html.theme-newyear .mode-card img { opacity: 1 !important; }
               <span class="inv-kicker">База прокастов</span>
               <h3>Популярные комбо Инвокера</h3>
             </div>
-            <span class="inv-record-note">D и F — слоты Invoke</span>
+            <span class="inv-record-note">R — Invoke после сфер</span>
           </div>
           <div class="inv-combo-library" id="invComboLibrary"></div>
         </section>
@@ -6062,22 +6062,11 @@ html.theme-newyear .mode-card img { opacity: 1 !important; }
           </div>
 
           <aside class="inv-side">
-            <div class="inv-side-title">Слоты Invoke</div>
-            <div class="inv-cast-slot" id="invSlotD">
-              <span class="inv-cast-key">D</span>
-              <span class="inv-cast-icon" id="invSlotDIcon"></span>
-              <span class="inv-cast-copy"><b id="invSlotDName">Пусто</b><small>второй слот</small></span>
-            </div>
-            <div class="inv-cast-slot" id="invSlotF">
-              <span class="inv-cast-key">F</span>
-              <span class="inv-cast-icon" id="invSlotFIcon"></span>
-              <span class="inv-cast-copy"><b id="invSlotFName">Пусто</b><small>третий слот</small></span>
-            </div>
             <div class="inv-side-title">Последние комбо</div>
             <div class="inv-history" id="invHistory"></div>
             <div class="inv-tip">
-              <b>Порядок и слоты</b>
-              <span>Сферы вводятся строго по порядку. Invoke кладёт способность в свободный слот, а при полных слотах заменяет старейшую.</span>
+              <b>Строгий порядок</b>
+              <span>Сферы и Invoke вводятся строго по порядку. После Invoke способность применяется автоматически.</span>
             </div>
           </aside>
         </div>
@@ -6095,8 +6084,6 @@ html.theme-newyear .mode-card img { opacity: 1 !important; }
           </div>
           <div class="inv-actions">
             <button type="button" class="inv-invoke-btn" id="invInvoke"><span>R</span> INVOKE</button>
-            <button type="button" class="inv-cast-btn" id="invCastD" data-key="d"><b>D</b><small>слот D</small></button>
-            <button type="button" class="inv-cast-btn" id="invCastF" data-key="f"><b>F</b><small>слот F</small></button>
             <button type="button" class="btn ghost small" id="invReset">Сброс</button>
           </div>
           <div class="inv-error" id="invError" role="status" aria-live="polite"></div>
@@ -12486,11 +12473,10 @@ ITEMS = ITEMS.filter(function (item) {
 
   function sequenceHtml(steps, activeIndex, errorIndex) {
     return steps.map(function (step, index) {
-      if (step.key === "R") return "";
       var extra = index < activeIndex ? "is-done" : index === activeIndex ? "is-current" : "";
       if (index === errorIndex) extra = "is-error";
       return keycap(step.key, extra);
-    }).filter(function (html) { return html; }).join('<span class="inv-arrow">→</span>');
+    }).join('<span class="inv-arrow">→</span>');
   }
 
   function recommendedTime(keyCount) {
@@ -12507,8 +12493,6 @@ ITEMS = ITEMS.filter(function (item) {
   }
 
   function planCombo(abilities, name) {
-    var slots = { D: null, F: null };
-    var invokeOrder = 0;
     var steps = [];
     abilities.forEach(function (id) {
       var ability = ABILITY[id];
@@ -12517,10 +12501,6 @@ ITEMS = ITEMS.filter(function (item) {
         steps.push({ key: key, type: "orb", ability: id });
       });
       steps.push({ key: "R", type: "invoke", ability: id });
-      var slot = nextSlot(slots);
-      invokeOrder += 1;
-      slots[slot] = { id: id, invokedAt: invokeOrder };
-      steps.push({ key: slot, type: "cast", ability: id, slot: slot });
     });
     return {
       abilities: abilities.slice(),
@@ -12730,8 +12710,6 @@ ITEMS = ITEMS.filter(function (item) {
       if (button) button.addEventListener("click", function () { handleKey(button.getAttribute("data-key")); });
     });
     if (ui.invoke) ui.invoke.addEventListener("click", function () { handleKey("r"); });
-    if (ui.castD) ui.castD.addEventListener("click", function () { handleKey("d"); });
-    if (ui.castF) ui.castF.addEventListener("click", function () { handleKey("f"); });
     if (ui.reset) ui.reset.addEventListener("click", requestReset);
     if (ui.quit) ui.quit.addEventListener("click", requestExit);
     if (ui.again) ui.again.addEventListener("click", function () {
@@ -12756,8 +12734,6 @@ ITEMS = ITEMS.filter(function (item) {
     else if (code === "KeyW" || key === "w" || key === "ц") mapped = "w";
     else if (code === "KeyE" || key === "e" || key === "у") mapped = "e";
     else if (code === "KeyR" || key === "r" || key === "к") mapped = "r";
-    else if (code === "KeyD" || key === "d" || key === "в") mapped = "d";
-    else if (code === "KeyF" || key === "f" || key === "а") mapped = "f";
     if (!mapped) return;
     event.preventDefault();
     handleKey(mapped);
@@ -12829,7 +12805,7 @@ ITEMS = ITEMS.filter(function (item) {
         '<div class="inv-combo-card-head"><b>' + esc(combo.name) + "</b><span>" + esc(combo.tier) + "</span></div>" +
         '<div class="inv-combo-card-icons">' + icons + "</div>" +
         '<div class="inv-sequence">' + keys + "</div>" +
-        '<div class="inv-combo-meta"><span><b>' + plan.keyCount + "</b> нажатий</span><span><b>" + plan.baseTime + " с</b> рекомендуется</span><span>слоты <b>D / F</b></span></div>" +
+        '<div class="inv-combo-meta"><span><b>' + plan.keyCount + "</b> нажатий</span><span><b>" + plan.baseTime + " с</b> рекомендуется</span><span>Invoke после сфер</span></div>" +
         "</article>";
     }).join("");
   }
@@ -13071,8 +13047,6 @@ ITEMS = ITEMS.filter(function (item) {
     if (ui.nextKey) {
       if (hideHints) {
         ui.nextKey.textContent = "Следующая клавиша скрыта";
-      } else if (step && step.key === "R") {
-        ui.nextKey.innerHTML = 'Нажми <kbd>Invoke</kbd>';
       } else {
         ui.nextKey.innerHTML = step
           ? 'Следующая клавиша: <kbd>' + esc(step.key) + "</kbd>"
@@ -13159,17 +13133,7 @@ ITEMS = ITEMS.filter(function (item) {
         failCombo("wrong", state.stepIndex, key);
         return;
       }
-      var slot = nextSlot(state.slots);
-      state.invokeOrder += 1;
-      state.slots[slot] = { id: ability.id, invokedAt: state.invokeOrder };
       playInvokeSound();
-    } else if (step.type === "cast") {
-      var item = state.slots[step.slot];
-      if (!item || item.id !== step.ability) {
-        failCombo("wrong", state.stepIndex, key);
-        return;
-      }
-      playCastSound(step.slot);
     }
     state.stepIndex += 1;
     renderSequence();
@@ -13269,7 +13233,7 @@ ITEMS = ITEMS.filter(function (item) {
     if (ui.error) {
       var showExpected = expected && state.mode !== "blind" && state.mode !== "full";
       ui.error.textContent = showExpected
-        ? "Следующая клавиша: " + (expected.key === "R" ? "Invoke" : expected.key)
+        ? "Следующая клавиша: " + expected.key
         : message;
     }
     var stage = document.querySelector(".inv-stage");
