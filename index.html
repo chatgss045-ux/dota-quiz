@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dota Quiz — арена знаний</title>
 <meta name="description" content="Dota Quiz: герои, предметы, микс и онлайн-дуэли. Профиль, уровни, достижения, ежедневные испытания и рейтинг игроков.">
-<meta name="app-version" content="2026.12.04.43">
+<meta name="app-version" content="2026.12.04.44">
 <script>
 try {
   if (window.localStorage.getItem("dota2quiz.theme") !== "classic") {
@@ -12412,6 +12412,7 @@ ITEMS = ITEMS.filter(function (item) {
     plan: null,
     steps: [],
     stepIndex: 0,
+    abilityIndex: 0,
     orbs: [],
     slots: { D: null, F: null },
     invokeOrder: 0,
@@ -12863,6 +12864,7 @@ ITEMS = ITEMS.filter(function (item) {
     state.plan = null;
     state.steps = [];
     state.stepIndex = 0;
+    state.abilityIndex = 0;
     state.orbs = [];
     state.slots = { D: null, F: null };
     state.invokeOrder = 0;
@@ -12971,6 +12973,7 @@ ITEMS = ITEMS.filter(function (item) {
     state.plan = plan;
     state.steps = plan.steps;
     state.stepIndex = 0;
+    state.abilityIndex = 0;
     state.orbs = [];
     state.slots = { D: null, F: null };
     state.invokeOrder = 0;
@@ -12999,7 +13002,6 @@ ITEMS = ITEMS.filter(function (item) {
     if (!state.plan) return;
     var plan = state.plan;
     var blind = state.mode === "blind";
-    var hideKeys = blind || state.mode === "full";
     if (ui.comboKicker) ui.comboKicker.textContent = blind ? "СКРЫТОЕ КОМБО" : state.mode === "full" ? "FULL INVOKER" : "ПРОКЛАСТ";
     if (ui.comboTitle) {
       ui.comboTitle.textContent = blind ? "Скрытое комбо" : plan.name;
@@ -13009,8 +13011,8 @@ ITEMS = ITEMS.filter(function (item) {
       ui.comboSub.textContent = blind
         ? "Только иконка · без названия и клавиш"
         : state.mode === "full"
-          ? plan.keyCount + " нажатий · без подсказок"
-          : plan.keyCount + " нажатий · " + formatSeconds(state.duration) + " с";
+          ? plan.abilities.length + " способностей · без подсказок"
+          : plan.abilities.length + " способностей · " + formatSeconds(state.duration) + " с";
     }
     if (ui.abilityIcons) {
       var shown = blind ? plan.abilities.slice(0, 1) : plan.abilities;
@@ -13018,10 +13020,8 @@ ITEMS = ITEMS.filter(function (item) {
         return '<span class="inv-ab-icon ' + ABILITY[id].className + '" title="' + esc(ABILITY[id].name) + '"></span>';
       }).join("");
     }
-    if (ui.sequenceNote) ui.sequenceNote.hidden = !hideKeys;
-    if (ui.sequence) {
-      ui.sequence.innerHTML = hideKeys ? "" : sequenceHtml(state.steps, state.stepIndex, state.errorIndex);
-    }
+    if (ui.sequenceNote) ui.sequenceNote.hidden = false;
+    if (ui.sequence) ui.sequence.innerHTML = "";
     if (ui.levelLabel) {
       if (state.mode === "master" || state.mode === "full") ui.levelLabel.textContent = "Уровень " + state.level;
       else if (state.mode === "reflex") ui.levelLabel.textContent = "Попытка " + Math.min(state.attempts, 10) + " / 10";
@@ -13033,25 +13033,14 @@ ITEMS = ITEMS.filter(function (item) {
 
   function renderProgress() {
     if (!state.plan) return;
-    var total = state.steps.length;
-    var pressed = state.stepIndex;
-    var left = total - pressed;
-    var step = state.steps[state.stepIndex];
-    var hideHints = state.mode === "blind" || state.mode === "full";
-    if (ui.invoke) ui.invoke.classList.toggle("is-next", !hideHints && !!(step && step.type === "invoke"));
+    var total = state.plan.abilities.length;
+    var current = Math.min(total, state.abilityIndex + 1);
+    if (ui.invoke) ui.invoke.classList.toggle("is-next", state.orbs.length === 3 && !state.comboResolved);
     if (ui.progress) {
-      ui.progress.textContent = state.mode === "blind"
-        ? "Комбо скрыто — доверься памяти"
-        : "Нажато " + pressed + " из " + total + " · осталось " + left;
+      ui.progress.textContent = "Способность " + current + " из " + total + " · сфер введено " + state.orbs.length;
     }
     if (ui.nextKey) {
-      if (hideHints) {
-        ui.nextKey.textContent = "Следующая клавиша скрыта";
-      } else {
-        ui.nextKey.innerHTML = step
-          ? 'Следующая клавиша: <kbd>' + esc(step.key) + "</kbd>"
-          : "Комбо завершено";
-      }
+      ui.nextKey.textContent = state.orbs.length === 3 ? "Сферы готовы — нажми R" : "Введи три сферы";
     }
     if (ui.sequenceNote) {
       ui.sequenceNote.textContent = state.mode === "blind"
@@ -13117,39 +13106,42 @@ ITEMS = ITEMS.filter(function (item) {
 
   function handleKey(key) {
     if (!state.running || state.comboResolved || !state.plan) return;
-    var step = state.steps[state.stepIndex];
-    if (!step) return;
-    if (key !== step.key.toLowerCase()) {
-      failCombo("wrong", state.stepIndex, key);
+    var pressed = String(key).toLowerCase();
+    if (pressed === "q" || pressed === "w" || pressed === "e") {
+      state.orbs.push(pressed);
+      if (state.orbs.length > 3) state.orbs.shift();
+      playOrbSound(pressed);
+      if (ui.error) ui.error.textContent = "";
+      renderOrbs();
+      renderProgress();
       return;
     }
-    if (step.type === "orb") {
-      state.orbs.push(key);
-      if (state.orbs.length > 3) state.orbs.shift();
-      playOrbSound(key);
-    } else if (step.type === "invoke") {
-      var ability = resolveOrbs(state.orbs);
-      if (!ability || ability.id !== step.ability) {
-        failCombo("wrong", state.stepIndex, key);
-        return;
-      }
-      playInvokeSound();
+    if (pressed !== "r") return;
+    var expected = state.plan.abilities[state.abilityIndex];
+    var ability = resolveOrbs(state.orbs);
+    if (!expected || !ability || ability.id !== expected) {
+      failCombo("sequence", 0, pressed);
+      return;
     }
-    state.stepIndex += 1;
-    renderSequence();
-    renderProgress();
-    renderSlots();
+    playInvokeSound();
+    state.abilityIndex += 1;
+    state.stepIndex = state.abilityIndex;
+    state.orbs = [];
     renderOrbs();
-    if (state.stepIndex >= state.steps.length) completeCombo();
+    if (state.abilityIndex >= state.plan.abilities.length) {
+      completeCombo();
+      return;
+    }
+    if (ui.feedback) {
+      ui.feedback.textContent = "✓ " + (state.mode === "blind" ? "Верно" : ABILITY[expected].name);
+      ui.feedback.className = "inv-feedback ok";
+    }
+    renderSlots();
+    renderProgress();
   }
 
   function renderSequence() {
-    if (!ui.sequence) return;
-    if (state.mode === "blind" || state.mode === "full") {
-      ui.sequence.innerHTML = "";
-      return;
-    }
-    ui.sequence.innerHTML = sequenceHtml(state.steps, state.stepIndex, state.errorIndex);
+    if (ui.sequence) ui.sequence.innerHTML = "";
   }
 
   function requestReset() {
@@ -13225,17 +13217,11 @@ ITEMS = ITEMS.filter(function (item) {
     state.history.unshift({ name: state.plan ? state.plan.name : "Комбо", ok: false, points: 0, time: 0 });
     state.history = state.history.slice(0, 20);
     var message = reason === "timeout" ? "Время вышло" : reason === "reset" ? "Попытка сброшена" : "Ошибка последовательности";
-    var expected = state.steps[state.stepIndex];
     if (ui.feedback) {
       ui.feedback.textContent = "✕ " + message;
       ui.feedback.className = "inv-feedback bad";
     }
-    if (ui.error) {
-      var showExpected = expected && state.mode !== "blind" && state.mode !== "full";
-      ui.error.textContent = showExpected
-        ? "Следующая клавиша: " + expected.key
-        : message;
-    }
+    if (ui.error) ui.error.textContent = message;
     var stage = document.querySelector(".inv-stage");
     if (stage) {
       stage.classList.remove("is-success");
@@ -13249,6 +13235,10 @@ ITEMS = ITEMS.filter(function (item) {
     renderHistory();
     if (reason === "timeout") playTimeoutSound();
     else playErrorSound();
+    if (reason === "sequence") {
+      scheduleFinish(900);
+      return;
+    }
     if (state.mode === "endless") {
       state.lives = Math.max(0, state.lives - 1);
       renderHud();
